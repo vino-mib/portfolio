@@ -87,7 +87,7 @@ export function Experience() {
   const roadTop = compact ? 140 : 118;
 
   const xFor = (year: number) => {
-    const pad = compact ? 12 : 128;
+    const pad = compact ? 12 : 120;
     const span = Math.max(trackWidth - pad * 2, 1);
     return pad + ((year - startYear) / (endYear - startYear)) * span;
   };
@@ -155,8 +155,8 @@ export function Experience() {
   const progress = ((activeYear - startYear) / (endYear - startYear)) * 100;
 
   return (
-    <Section id="experience" title="Experience" className="flex min-h-dvh max-w-6xl flex-col py-16 sm:px-10">
-      <div className="flex flex-1 flex-col justify-center gap-12 pb-12">
+    <Section id="experience" title="Experience" className="flex max-w-7xl flex-col justify-center py-20 sm:px-10 sm:py-24">
+      <div className="flex flex-col gap-8">
       <div className="relative min-h-8">
         <p key={chapter ? `${active?.year}-${chapter.period}` : "start"} className="story-line min-h-6 pr-12 text-sm text-fg/90" aria-live="polite">
           {chapter?.story ?? `A path from ${startYear} to ${endYear}.`}
@@ -173,25 +173,32 @@ export function Experience() {
           </span>
         </button>
       </div>
-      <div ref={scrollerRef} className="overflow-x-hidden pb-2 sm:overflow-x-auto">
-        <div ref={trackRef} className="relative sm:min-w-[1040px]" style={{ height: roadTop + 50 }}>
+      <div ref={scrollerRef} className="overflow-x-hidden pb-2">
+        <div ref={trackRef} className="relative w-full" style={{ height: roadTop + 56 }}>
           <div
-            className="absolute h-px bg-line"
+            className="absolute h-px overflow-hidden rounded-full bg-line sm:h-1.5"
             style={{ top: roadTop, left: xFor(startYear), width: Math.max(xFor(endYear) - xFor(startYear), 0) }}
             aria-hidden="true"
           >
-            <div className="h-full origin-left bg-accent transition-[width] duration-1000 ease-out" style={{ width: `${progress}%` }} />
+            <div
+              className="h-full origin-left rounded-full bg-gradient-to-r from-accent to-accent2 transition-[width] duration-1000 ease-out"
+              style={{ width: `${progress}%` }}
+            />
           </div>
           {years.map((year) => {
-              const reached = year <= activeYear;
+            const reached = year <= activeYear;
             return (
               <span
                 key={year}
                 data-year={year}
                 className="absolute flex -translate-x-1/2 flex-col items-center"
-                style={{ top: roadTop - 4, left: xFor(year) }}
+                style={{ top: compact ? roadTop - 4 : roadTop - 3, left: xFor(year) }}
               >
-                <span className={`w-px ${compact && !labeled.has(year) ? "h-1.5" : "h-2.5"} ${year === activeYear ? "bg-accent" : "bg-line"}`} />
+                <span
+                  className={`w-px sm:w-0.5 ${compact && !labeled.has(year) ? "h-1.5" : "h-2.5 sm:h-3.5"} ${
+                    year === activeYear ? "bg-accent" : "bg-line"
+                  }`}
+                />
                 {(!compact || labeled.has(year)) && (
                   <span
                     className={`mt-1 font-mono tabular-nums ${compact ? "text-[9px]" : "text-[10px]"} ${
@@ -232,6 +239,30 @@ export function Experience() {
             </article>
           )}
         </div>
+      </div>
+
+      <div className="hidden gap-3 sm:grid sm:grid-cols-3 lg:grid-cols-6" role="list" aria-label="Career milestones">
+        {experience.map((item, idx) => {
+          const isCurrent = active?.index === idx;
+          return (
+            <button
+              key={item.company}
+              type="button"
+              onClick={() => {
+                setPlaying(false);
+                setStep(idx);
+              }}
+              aria-current={isCurrent ? "true" : undefined}
+              className={`panel cursor-pointer rounded-xl px-3.5 py-3 text-left transition-colors ${
+                isCurrent ? "border-accent ring-1 ring-accent/40" : ""
+              }`}
+            >
+              <p className="font-mono text-[10px] tracking-wide text-accent">{item.period}</p>
+              <p className="mt-1 truncate text-xs font-semibold text-fg">{item.company}</p>
+              <p className="mt-0.5 truncate text-[11px] text-muted">{item.title}</p>
+            </button>
+          );
+        })}
       </div>
       </div>
     </Section>
