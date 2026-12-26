@@ -5,8 +5,9 @@
   --bg: #0b1020;
   --fg: #e8ecf4;
   --muted: #8d97ab;
-  --accent: #5b8def;
-  --accent2: #a9bad8;
+  --accent: #e3b505;
+  --accent-fg: #1a1400;
+  --accent2: #e8c86a;
   --line: #1f2940;
   --card: #111830;
   --shadow: rgb(0 0 0 / 0.45);
@@ -19,8 +20,9 @@
   --bg: #f7f8fa;
   --fg: #0f172a;
   --muted: #5b6577;
-  --accent: #1f4fd1;
-  --accent2: #475569;
+  --accent: #8f6d00;
+  --accent-fg: #ffffff;
+  --accent2: #7a5c00;
   --line: #e1e5ec;
   --card: #ffffff;
   --shadow: rgb(15 23 42 / 0.1);
@@ -32,6 +34,7 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
   --color-accent2: var(--accent2);
   --color-line: var(--line);
   --color-card: var(--card);
@@ -81,7 +84,7 @@ body {
 
 .btn-primary {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 

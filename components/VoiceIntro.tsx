@@ -344,8 +344,8 @@ export function VoiceIntroCard() {
                 const index = firstBar + offset;
                 const fill = Math.max(0, Math.min(1, playedBars - index));
                 const isLead = isPlaying && index === Math.min(WAVEFORM_BARS.length - 1, Math.floor(playedBars));
-                const hue = Math.round(190 + (index / WAVEFORM_BARS.length) * 155);
-                const hueTop = (hue + 32) % 360;
+                const hue = Math.round(50 - (index / WAVEFORM_BARS.length) * 22);
+                const hueTop = hue + 10;
                 const duration = 0.65 + (index % 4) * 0.18;
                 return (
                   <span
