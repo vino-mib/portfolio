@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { edges, nodes, stages, type DiagramNode } from "@/lib/diagram";
+import { VoiceIntroCard } from "@/components/VoiceIntro";
 
 const nodeIndex = Object.fromEntries(nodes.map((node, index) => [node.id, index]));
 
@@ -319,7 +320,7 @@ export function Hero() {
         )}
       </div>
       {introVisible && (
-        <div className="hero-intro pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-6 pb-36 sm:px-8 sm:pb-28 sm:pl-[92px]">
+        <div className="hero-intro pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-6 pb-20 sm:px-8 sm:pb-10 sm:pl-[92px]">
           <div className="hero-copy mx-auto w-full min-w-0 max-w-4xl text-center">
             <p className="hero-badge mx-auto mt-8 mb-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap sm:text-[13px]">
               <span className="hero-badge-dot size-1.5 rounded-full" />
@@ -332,7 +333,7 @@ export function Hero() {
               <span className="hero-caption-lead">16 years of expertise</span>
               {" architecting high-performance web applications, event-driven cloud systems, and scalable GenAI platforms."}
             </p>
-            <div className="pointer-events-auto mt-9 flex flex-wrap items-center justify-center gap-3">
+            <div className="pointer-events-auto mt-8 flex flex-wrap items-center justify-center gap-3">
               <a href="#projects" className="btn-primary rounded-lg px-5 py-2.5 text-sm font-semibold">
                 View my work
               </a>
@@ -347,6 +348,7 @@ export function Hero() {
                 Watch animation
               </button>
             </div>
+            <VoiceIntroCard />
           </div>
         </div>
       )}
