@@ -358,7 +358,7 @@ export function Hero() {
           onClick={() => setIntroVisible(true)}
           className="btn-ghost absolute top-4 right-4 z-20 rounded-lg px-4 py-2 text-sm font-semibold text-fg sm:top-6 sm:right-6"
         >
-          Show intro
+          Back to intro
         </button>
       )}
     </header>
