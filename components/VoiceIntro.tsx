@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { voiceIntroChapters } from "@/lib/voiceIntro";
 
 type PlaybackState = "idle" | "playing" | "paused" | "ended";
@@ -31,6 +31,25 @@ const CHAPTER_STARTS = CHAPTER_DURATIONS.reduce<number[]>((acc, _, i) => {
   return acc;
 }, []);
 const BASE_TOTAL_SECONDS = CHAPTER_DURATIONS.reduce((sum, d) => sum + d, 0);
+
+// Mobile viewport (<640px, Tailwind `sm` breakpoint) via useSyncExternalStore:
+// server snapshot is desktop (false), so hydration renders the desktop default
+// first and then corrects to the mobile default on phones without mismatch.
+const MOBILE_QUERY = "(max-width: 639px)";
+
+function subscribeToMobileQuery(onStoreChange: () => void) {
+  const query = window.matchMedia(MOBILE_QUERY);
+  query.addEventListener("change", onStoreChange);
+  return () => query.removeEventListener("change", onStoreChange);
+}
+
+function getMobileSnapshot() {
+  return window.matchMedia(MOBILE_QUERY).matches;
+}
+
+function getServerMobileSnapshot() {
+  return false;
+}
 
 const TOTAL_BARS = 48;
 
@@ -126,7 +145,10 @@ export function VoiceIntroCard() {
   const [state, setState] = useState<PlaybackState>("idle");
   const [chapterIndex, setChapterIndex] = useState(0);
   const [elapsed, setElapsed] = useState(0);
-  const [speedIndex, setSpeedIndex] = useState(DEFAULT_SPEED_INDEX);
+  const isMobile = useSyncExternalStore(subscribeToMobileQuery, getMobileSnapshot, getServerMobileSnapshot);
+  const [selectedSpeedIndex, setSelectedSpeedIndex] = useState<number | null>(null);
+  // Until the visitor picks a speed: 1x on mobile, 1.5x on desktop.
+  const speedIndex = selectedSpeedIndex ?? (isMobile ? MOBILE_DEFAULT_SPEED_INDEX : DEFAULT_SPEED_INDEX);
   const [supported, setSupported] = useState(true);
 
   const voiceRef = useRef<SpeechSynthesisVoice | null>(null);
@@ -136,15 +158,6 @@ export function VoiceIntroCard() {
   useEffect(() => {
     speedRef.current = SPEEDS[speedIndex];
   }, [speedIndex]);
-
-  // On mobile (<640px, Tailwind `sm` breakpoint) default playback to 1x.
-  // Runs once on mount, before playback starts; visitors can still tap the
-  // speed button to cycle through the other speeds.
-  useEffect(() => {
-    if (window.matchMedia("(max-width: 639px)").matches) {
-      setSpeedIndex(MOBILE_DEFAULT_SPEED_INDEX);
-    }
-  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
@@ -263,7 +276,7 @@ export function VoiceIntroCard() {
   const cycleSpeed = useCallback(() => {
     const nextIndex = (speedIndex + 1) % SPEEDS.length;
     const nextRate = SPEEDS[nextIndex];
-    setSpeedIndex(nextIndex);
+    setSelectedSpeedIndex(nextIndex);
     speedRef.current = nextRate;
     if (state === "playing") {
       speakFrom(chapterIndex, nextRate);

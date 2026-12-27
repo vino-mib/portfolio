@@ -6,8 +6,8 @@ const nextConfig: NextConfig = {
   ...(githubPages
     ? {
         output: "export",
-        basePath: "/portfolio-website",
-        assetPrefix: "/portfolio-website/",
+        basePath: "/portfolio",
+        assetPrefix: "/portfolio/",
       }
     : {}),
   agentRules: false,
