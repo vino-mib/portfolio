@@ -6,8 +6,10 @@ import { voiceIntroChapters } from "@/lib/voiceIntro";
 type PlaybackState = "idle" | "playing" | "paused" | "ended";
 
 const SPEEDS = [1, 1.25, 1.5, 2] as const;
-// Default to 1.5x so the intro plays as a 60-second summary.
+// Default to 1.5x on desktop so the intro plays as a ~60-second summary;
+// on mobile it defaults to 1x for clearer listening (see mount effect below).
 const DEFAULT_SPEED_INDEX = 2;
+const MOBILE_DEFAULT_SPEED_INDEX = 0;
 
 // Light & energetic delivery: a brighter pitch and a livelier pace give the
 // male voice enthusiasm and warmth instead of a deep, rugged tone.
@@ -134,6 +136,15 @@ export function VoiceIntroCard() {
   useEffect(() => {
     speedRef.current = SPEEDS[speedIndex];
   }, [speedIndex]);
+
+  // On mobile (<640px, Tailwind `sm` breakpoint) default playback to 1x.
+  // Runs once on mount, before playback starts; visitors can still tap the
+  // speed button to cycle through the other speeds.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 639px)").matches) {
+      setSpeedIndex(MOBILE_DEFAULT_SPEED_INDEX);
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
