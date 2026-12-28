@@ -33,10 +33,10 @@ function CaseStudy({
         ))}
       </dl>
 
-      <p className="mt-4 text-sm text-muted">
+      {/* <p className="mt-4 text-sm text-muted">
         <span className="font-semibold text-fg">Role. </span>
         {project.role}
-      </p>
+      </p> */}
 
       <div className="mt-4 flex flex-wrap gap-1.5">
         {project.tags.map((tag) => (
