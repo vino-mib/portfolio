@@ -92,7 +92,6 @@ export const skills: Record<string, string[]> = {
     "Express.js",
     "FastAPI",
     "PHP",
-    "Symfony",
     "RESTful APIs",
     "Microservices",
     "Kafka",
@@ -100,20 +99,15 @@ export const skills: Record<string, string[]> = {
     "JWT/OIDC Authentication",
     "Caching",
   ],
-  "Databases & Storage": ["MySQL", "PostgreSQL", "MongoDB", "Memcached", "Amazon S3", "Google Cloud Storage"],
-  "AI & Search Technologies": ["Generative AI", "Amazon Bedrock Agents", "Knowledge Bases", "OpenSearch"],
+  "Databases & Storage": ["MySQL", "PostgreSQL", "MongoDB", "Memcached", "Amazon S3", "Redis"],
+  "AI & Semantic search": ["RAG", "MCP", "LLM Integration", "LangGraph", "LangChain", "OpenSearch", "GitHub Spec kit"],
   "Cloud & DevOps": [
     "AWS (ECR, EKS, EC2, Lambda, Bedrock, Load Balancers, CloudFront)",
-    "Google Cloud (App Engine, Compute Engine)",
     "Docker",
     "Kubernetes",
     "GitHub Actions",
-    "Jenkins",
-    "Git",
-    "Istio",
-    "Knative Serving",
   ],
-};
+}
 
 export type ExperienceItem = {
   company: string;
