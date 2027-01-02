@@ -10,7 +10,7 @@ type SectionProps = {
 
 export function Section({ id, index, title, className = "max-w-[960px] py-[88px]", children }: SectionProps) {
   return (
-    <section id={id} className="border-t border-[color-mix(in_srgb,var(--fg)_16%,transparent)]">
+    <section id={id} className="section-defer border-t border-[color-mix(in_srgb,var(--fg)_16%,transparent)]">
       <div className={`mx-auto px-6 ${className}`}>
         <h2 className="mb-8 text-[clamp(28px,3.4vw,38px)] leading-tight font-semibold">
           {index && <span className="mr-2.5 font-mono text-sm text-accent">{index}</span>}

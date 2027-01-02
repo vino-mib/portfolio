@@ -67,8 +67,13 @@ body {
     color-mix(in srgb, var(--accent) 10%, transparent),
     transparent 70%
   );
-  background-attachment: fixed;
+  background-repeat: no-repeat;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.section-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }
 
 .panel {
@@ -108,7 +113,7 @@ body {
   display: none;
 }
 
-[data-theme="dark"] .show-in-dark,
+:root:not([data-theme="light"]) .show-in-dark,
 [data-theme="light"] .show-in-light {
   display: block;
 }

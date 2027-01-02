@@ -241,7 +241,7 @@ export function Experience() {
         </div>
       </div>
 
-      <div className="hidden gap-3 sm:grid sm:grid-cols-3 lg:grid-cols-6" role="list" aria-label="Career milestones">
+      <div className="hidden gap-3 sm:grid sm:grid-cols-3 lg:grid-cols-6" role="group" aria-label="Career milestones">
         {experience.map((item, idx) => {
           const isCurrent = active?.index === idx;
           return (

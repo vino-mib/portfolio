@@ -58,8 +58,11 @@ export function Hero() {
     let previous = 0;
     let changedAt = performance.now();
     let isPlaying = true;
+    let isVisible = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let frameId = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const textWidthCache = new Map<string, number>();
     const colors: Colors = { fg: "", muted: "", accent: "", accent2: "", line: "", bg: "" };
 
     const readColors = () => {
@@ -138,13 +141,16 @@ export function Hero() {
           const travel = particle ? 1 - offset : offset;
           const x = points[from][0] + (points[to][0] - points[from][0]) * travel;
           const y = points[from][1] + (points[to][1] - points[from][1]) * travel;
-          ctx.fillStyle = particle ? colors.accent2 : colors.accent;
-          ctx.shadowColor = ctx.fillStyle;
-          ctx.shadowBlur = 10;
+          const particleColor = particle ? colors.accent2 : colors.accent;
+          ctx.fillStyle = particleColor;
+          ctx.globalAlpha = visibility * 0.25;
           ctx.beginPath();
-          ctx.arc(x, y, 2.3, 0, 7);
+          ctx.arc(x, y, 5.5, 0, Math.PI * 2);
           ctx.fill();
-          ctx.shadowBlur = 0;
+          ctx.globalAlpha = visibility * (highlighted ? 1 : 0.85);
+          ctx.beginPath();
+          ctx.arc(x, y, 2.3, 0, Math.PI * 2);
+          ctx.fill();
         }
       });
 
@@ -157,7 +163,12 @@ export function Hero() {
         if (visibility <= 0) return;
         const [x, y] = points[index];
         const text = labelFor(node);
-        const boxWidth = ctx.measureText(text).width + 16;
+        let measured = textWidthCache.get(text);
+        if (measured === undefined) {
+          measured = ctx.measureText(text).width;
+          textWidthCache.set(text, measured);
+        }
+        const boxWidth = measured + 16;
         const boxHeight = fontSize + 12;
         const highlighted = index === hot;
         const scale = 0.85 + 0.15 * visibility;
@@ -179,7 +190,17 @@ export function Hero() {
       });
 
       ctx.globalAlpha = 1;
-      frameId = requestAnimationFrame(frame);
+      if (isVisible && !document.hidden && !reducedMotion) {
+        frameId = requestAnimationFrame(frame);
+      } else {
+        frameId = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (!frameId && isVisible && !document.hidden) {
+        frameId = requestAnimationFrame(frame);
+      }
     };
 
     const resize = () => {
@@ -190,7 +211,9 @@ export function Hero() {
       canvas.width = width * density;
       canvas.height = height * density;
       ctx.setTransform(density, 0, 0, density, 0, 0);
+      textWidthCache.clear();
       readColors();
+      if (reducedMotion) frame();
     };
 
     const themeObserver = new MutationObserver(resize);
@@ -240,23 +263,51 @@ export function Hero() {
       pointerY = -1;
     };
 
+    const intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          startLoop();
+        } else if (frameId) {
+          cancelAnimationFrame(frameId);
+          frameId = 0;
+        }
+      },
+      { threshold: 0 },
+    );
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (frameId) {
+          cancelAnimationFrame(frameId);
+          frameId = 0;
+        }
+      } else {
+        startLoop();
+      }
+    };
+
     const resizeObserver = new ResizeObserver(resize);
     window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     resizeObserver.observe(hero);
+    intersectionObserver.observe(hero);
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     hero.addEventListener("pointermove", onPointerMove);
     hero.addEventListener("pointerleave", onPointerLeave);
 
     resize();
     sync();
-    frameId = requestAnimationFrame(frame);
+    startLoop();
     schedule();
 
     return () => {
       cancelAnimationFrame(frameId);
       clearTimeout(timer);
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       resizeObserver.disconnect();
+      intersectionObserver.disconnect();
       themeObserver.disconnect();
       hero.removeEventListener("pointermove", onPointerMove);
       hero.removeEventListener("pointerleave", onPointerLeave);

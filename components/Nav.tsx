@@ -140,7 +140,9 @@ export function Nav() {
   const [active, setActive] = useState<string>("hero");
 
   useEffect(() => {
+    let rafId = 0;
     const update = () => {
+      rafId = 0;
       const marker = window.innerHeight * 0.4;
       let current: string = sections[0];
       for (const id of sections) {
@@ -153,12 +155,17 @@ export function Nav() {
       setActive(current);
     };
 
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
 
